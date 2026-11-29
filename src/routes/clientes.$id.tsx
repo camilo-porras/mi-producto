@@ -22,9 +22,9 @@ function EditarCliente() {
   const cantidadPedidos = pedidos.filter((p) => p.clienteId === id).length;
 
   const encabezado = (
-    <header className="superficie-cuero relative rounded-b-4xl px-5 pb-7 pt-8">
+    <header className="superficie-cuero relative rounded-b-4xl px-5 md:px-8 pb-7 pt-8">
       <MarcaTauro />
-      <Link to="/clientes" className="text-sm text-accent">
+      <Link to="/clientes" className="inline-block py-1 text-sm text-accent">
         ← Volver a clientes
       </Link>
       <h1 className="mt-2 text-2xl font-semibold">Editar cliente</h1>
@@ -33,7 +33,7 @@ function EditarCliente() {
 
   if (cargando) {
     return (
-      <div className="mx-auto min-h-screen w-full max-w-md pb-10">
+      <div className="mx-auto min-h-screen w-full max-w-6xl pb-10">
         {encabezado}
         <p className="px-5 py-6 text-sm text-muted-foreground">Cargando cliente…</p>
       </div>
@@ -42,7 +42,7 @@ function EditarCliente() {
 
   if (!cliente) {
     return (
-      <div className="mx-auto min-h-screen w-full max-w-md pb-10">
+      <div className="mx-auto min-h-screen w-full max-w-6xl pb-10">
         {encabezado}
         <p className="px-5 py-6 text-sm text-muted-foreground">No encontramos ese cliente.</p>
       </div>
@@ -50,10 +50,10 @@ function EditarCliente() {
   }
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-md pb-10">
+    <div className="mx-auto min-h-screen w-full max-w-6xl pb-10">
       {encabezado}
 
-      <div className="space-y-5 px-5 py-6">
+      <div className="mx-auto w-full max-w-2xl space-y-5 px-5 py-6 md:px-8">
         <p className="rounded-2xl bg-muted px-4 py-3 text-xs text-muted-foreground">
           Puedes cambiar el nombre, el negocio, el teléfono o la dirección. Los pedidos de este
           cliente siguen ligados a él{cantidadPedidos > 0 ? ` (${cantidadPedidos} activos)` : ""} y

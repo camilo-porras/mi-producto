@@ -36,9 +36,9 @@ function Inicio() {
   const totalPendiente = pendientes.reduce((s, p) => s + p.total, 0);
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-md pb-32">
-      <header className="superficie-cuero relative rounded-b-4xl px-5 pb-8 pt-8">
-        <MarcaTauro className="pointer-events-none absolute right-5 top-7 h-20 w-20 object-contain" />
+    <div className="mx-auto min-h-screen w-full max-w-6xl pb-32">
+      <header className="superficie-cuero relative rounded-b-4xl px-5 md:px-8 pb-8 pt-8">
+        <MarcaTauro className="pointer-events-none absolute right-5 top-7 h-20 w-20 md:right-8 object-contain" />
         <p className="text-sm uppercase tracking-widest text-accent">Mano Facturas Tauro</p>
         <h1 className="mt-1 pr-24 text-3xl font-semibold">Tauro Control — Pedidos de Don Tauro</h1>
         <p className="mt-2 pr-24 text-sm text-accent">
@@ -56,7 +56,7 @@ function Inicio() {
         </div>
       </header>
 
-      <main className="px-5">
+      <main className="px-5 md:px-8">
         {solicitudes > 0 ? (
           <p
             role="status"
@@ -85,23 +85,9 @@ function Inicio() {
 
         <div className="mt-6">
           <h2 className="text-xl font-semibold">Pedidos del día</h2>
-          <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
-            <Link to="/inventario" className="text-sm font-semibold text-primary underline">
-              Inventario
-            </Link>
-            <Link to="/clientes" className="text-sm font-semibold text-primary underline">
-              Clientes
-            </Link>
-            <Link to="/anulados" className="text-sm font-semibold text-primary underline">
-              Anulados
-            </Link>
-            <Link to="/cierre" className="text-sm font-semibold text-primary underline">
-              Cierre de caja
-            </Link>
-          </div>
         </div>
 
-        <ul className="mt-4 space-y-3">
+        <ul className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {ordenados.map((p) => {
             const totalPedido = p.total;
             const esPendienteAlto = !p.entregado && !p.solicitado && totalPedido > 50000;
@@ -142,10 +128,10 @@ function Inicio() {
         </ul>
       </main>
 
-      <div className="fixed bottom-0 left-1/2 w-full max-w-md -translate-x-1/2 bg-gradient-to-t from-background via-background to-transparent p-5">
+      <div className="barra-accion">
         <Link
           to="/nuevo"
-          className="superficie-cuero flex h-16 items-center justify-center rounded-2xl text-xl font-bold shadow-lg"
+          className="superficie-cuero mx-auto flex h-16 items-center justify-center rounded-2xl text-xl font-bold shadow-lg md:max-w-sm"
         >
           + Nuevo pedido
         </Link>

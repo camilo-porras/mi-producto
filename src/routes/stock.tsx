@@ -53,21 +53,21 @@ function Inventario() {
   };
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-md pb-10">
-      <header className="superficie-cuero relative rounded-b-4xl px-5 pb-8 pt-8">
-        <MarcaTauro className="pointer-events-none absolute right-5 top-7 h-20 w-20 object-contain" />
-        <Link to="/inventario" className="text-sm text-accent">
+    <div className="mx-auto min-h-screen w-full max-w-6xl pb-10">
+      <header className="superficie-cuero relative rounded-b-4xl px-5 md:px-8 pb-8 pt-8">
+        <MarcaTauro className="pointer-events-none absolute right-5 top-7 h-20 w-20 md:right-8 object-contain" />
+        <Link to="/inventario" className="inline-block py-1 text-sm text-accent">
           ← Volver al inventario
         </Link>
         <h1 className="mt-2 text-2xl font-semibold">Inventario</h1>
         <p className="mt-1 pr-24 text-sm text-accent">Registra entradas y salidas de producto</p>
       </header>
 
-      <main className="space-y-4 px-5 py-6">
+      <main className="grid gap-4 px-5 py-6 md:grid-cols-2 md:px-8 xl:grid-cols-3">
         {mensaje ? (
           <p
             role="status"
-            className={`rounded-2xl px-4 py-3 text-sm font-bold ${
+            className={`col-span-full rounded-2xl px-4 py-3 text-sm font-bold ${
               mensaje.tipo === "ok"
                 ? "bg-accent text-accent-foreground"
                 : "bg-destructive/10 text-destructive"
@@ -78,9 +78,9 @@ function Inventario() {
         ) : null}
 
         {cargando ? (
-          <p className="text-sm text-muted-foreground">Cargando productos…</p>
+          <p className="col-span-full text-sm text-muted-foreground">Cargando productos…</p>
         ) : productos.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No hay productos registrados.</p>
+          <p className="col-span-full text-sm text-muted-foreground">No hay productos registrados.</p>
         ) : null}
 
         {productos.map((p) => (

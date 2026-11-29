@@ -14,6 +14,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { PedidosProvider } from "@/lib/pedidos";
 import { AuthProvider } from "@/lib/auth";
 import { PuertaDeAcceso } from "@/components/PuertaDeAcceso";
+import { NavegacionPersonal } from "@/components/NavegacionPersonal";
 
 function NotFoundComponent() {
   return (
@@ -79,7 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: "Tauro Control" },
       {
         name: "description",
@@ -138,7 +139,9 @@ function RootComponent() {
         <PuertaDeAcceso>
           <PedidosProvider>
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <Outlet />
+            <NavegacionPersonal>
+              <Outlet />
+            </NavegacionPersonal>
           </PedidosProvider>
         </PuertaDeAcceso>
       </AuthProvider>

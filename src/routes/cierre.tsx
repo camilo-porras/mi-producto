@@ -28,10 +28,10 @@ function Cierre() {
   const transferencia = total(entregados.filter((p) => p.formaPago === "transferencia"));
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-md pb-10">
-      <header className="superficie-cuero relative rounded-b-4xl px-5 pb-8 pt-8">
-        <MarcaTauro className="pointer-events-none absolute right-5 top-7 h-20 w-20 object-contain" />
-        <Link to="/" className="text-sm text-accent">
+    <div className="mx-auto min-h-screen w-full max-w-6xl pb-10">
+      <header className="superficie-cuero relative rounded-b-4xl px-5 md:px-8 pb-8 pt-8">
+        <MarcaTauro className="pointer-events-none absolute right-5 top-7 h-20 w-20 md:right-8 object-contain" />
+        <Link to="/" className="inline-block py-1 text-sm text-accent">
           ← Volver a pedidos
         </Link>
         <h1 className="mt-2 text-2xl font-semibold">Cierre de caja</h1>
@@ -41,7 +41,7 @@ function Cierre() {
         </div>
       </header>
 
-      <main className="space-y-4 px-5 py-6">
+      <main className="mx-auto grid max-w-4xl gap-4 px-5 py-6 md:grid-cols-2 md:px-8">
         <div className="tarjeta-cuero flex items-center justify-between p-5">
           <span className="text-lg font-semibold">Efectivo</span>
           <span className="text-2xl font-bold text-primary">{formatoPesos(efectivo)}</span>
@@ -51,7 +51,7 @@ function Cierre() {
           <span className="text-2xl font-bold text-primary">{formatoPesos(transferencia)}</span>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-4 md:col-span-2">
           <div className="tarjeta-cuero p-5 text-center">
             <p className="text-4xl font-bold text-exito">{entregados.length}</p>
             <p className="mt-1 text-sm font-semibold text-muted-foreground">Entregados</p>
@@ -62,7 +62,7 @@ function Cierre() {
           </div>
         </div>
 
-        <div className="tarjeta-cuero p-5">
+        <div className="tarjeta-cuero p-5 md:col-span-2">
           <h2 className="text-lg font-semibold">Por cobrar (pendientes)</h2>
           <p className="mt-2 text-2xl font-bold text-primary">{formatoPesos(total(pendientes))}</p>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">

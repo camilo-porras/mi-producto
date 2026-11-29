@@ -27,10 +27,10 @@ function Anulados() {
   const { anulados, cargando } = usePedidos();
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-md pb-10">
-      <header className="superficie-cuero relative rounded-b-4xl px-5 pb-8 pt-8">
-        <MarcaTauro className="pointer-events-none absolute right-5 top-7 h-20 w-20 object-contain" />
-        <Link to="/" className="text-sm text-accent">
+    <div className="mx-auto min-h-screen w-full max-w-6xl pb-10">
+      <header className="superficie-cuero relative rounded-b-4xl px-5 md:px-8 pb-8 pt-8">
+        <MarcaTauro className="pointer-events-none absolute right-5 top-7 h-20 w-20 md:right-8 object-contain" />
+        <Link to="/" className="inline-block py-1 text-sm text-accent">
           ← Volver a pedidos
         </Link>
         <h1 className="mt-2 text-2xl font-semibold">Pedidos anulados</h1>
@@ -39,13 +39,13 @@ function Anulados() {
         </p>
       </header>
 
-      <main className="px-5 py-6">
+      <main className="px-5 py-6 md:px-8">
         {cargando ? (
           <p className="text-sm text-muted-foreground">Cargando pedidos anulados…</p>
         ) : anulados.length === 0 ? (
           <p className="text-sm text-muted-foreground">Todavía no hay pedidos anulados.</p>
         ) : (
-          <ul className="space-y-3">
+          <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {anulados.map((a) => (
               <li key={a.id} className="tarjeta-cuero p-4">
                 <div className="flex items-start justify-between gap-3">

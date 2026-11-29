@@ -87,16 +87,16 @@ function Comprobante() {
   const texto = `*Mano Facturas Tauro*%0AComprobante #${pedido.id.slice(-4)}%0ACliente: ${pedido.cliente}%0A${pedido.lineas.map((l) => `${l.cantidad} x ${l.producto}`).join("%0A")}%0ATotal: ${formatoPesos(total)}%0APago: ${pedido.formaPago}%0A¡Gracias por su compra!`;
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-md pb-10">
-      <header className="superficie-cuero relative rounded-b-4xl px-5 pb-7 pt-8">
+    <div className="mx-auto min-h-screen w-full max-w-6xl pb-10">
+      <header className="superficie-cuero relative rounded-b-4xl px-5 md:px-8 pb-7 pt-8">
         <MarcaTauro />
-        <Link to="/" className="text-sm text-accent">
+        <Link to="/" className="inline-block py-1 text-sm text-accent">
           ← Volver a pedidos
         </Link>
         <h1 className="mt-2 text-2xl font-semibold">Comprobante</h1>
       </header>
 
-      <main className="px-5 py-6">
+      <main className="mx-auto w-full max-w-xl px-5 py-6 md:px-8">
         <article className="tarjeta-cuero px-6 py-7 text-center">
           <h2 className="text-xl font-bold">Mano Facturas Tauro</h2>
           <p className="text-sm text-muted-foreground">Artículos de cuero · Colombia</p>

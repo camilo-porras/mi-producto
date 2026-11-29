@@ -27,10 +27,10 @@ function Clientes() {
   );
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-md pb-32">
-      <header className="superficie-cuero relative rounded-b-4xl px-5 pb-8 pt-8">
-        <MarcaTauro className="pointer-events-none absolute right-5 top-7 h-20 w-20 object-contain" />
-        <Link to="/" className="text-sm text-accent">
+    <div className="mx-auto min-h-screen w-full max-w-6xl pb-32">
+      <header className="superficie-cuero relative rounded-b-4xl px-5 md:px-8 pb-8 pt-8">
+        <MarcaTauro className="pointer-events-none absolute right-5 top-7 h-20 w-20 md:right-8 object-contain" />
+        <Link to="/" className="inline-block py-1 text-sm text-accent">
           ← Volver a pedidos
         </Link>
         <h1 className="mt-2 text-2xl font-semibold">Clientes</h1>
@@ -41,9 +41,9 @@ function Clientes() {
         </p>
       </header>
 
-      <main className="px-5 py-6">
+      <main className="px-5 py-6 md:px-8">
         <input
-          className="w-full rounded-2xl border border-border bg-card px-4 py-4 text-lg outline-none focus:border-primary"
+          className="w-full rounded-2xl border border-border bg-card px-4 py-4 text-lg outline-none focus:border-primary md:max-w-md"
           placeholder="Busca por nombre, negocio o teléfono"
           autoComplete="off"
           value={busqueda}
@@ -57,7 +57,7 @@ function Clientes() {
             {clientes.length === 0 ? "Todavía no hay clientes." : "Ningún cliente coincide."}
           </p>
         ) : (
-          <ul className="mt-4 space-y-3">
+          <ul className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {lista.map((c) => (
               <li key={c.id}>
                 <Link to="/clientes/$id" params={{ id: c.id }} className="tarjeta-cuero block p-4">
@@ -74,10 +74,10 @@ function Clientes() {
         )}
       </main>
 
-      <div className="fixed bottom-0 left-1/2 w-full max-w-md -translate-x-1/2 bg-gradient-to-t from-background via-background to-transparent p-5">
+      <div className="barra-accion">
         <Link
           to="/clientes/nuevo"
-          className="superficie-cuero flex h-16 items-center justify-center rounded-2xl text-xl font-bold shadow-lg"
+          className="superficie-cuero mx-auto flex h-16 items-center justify-center rounded-2xl text-xl font-bold shadow-lg md:max-w-sm"
         >
           + Nuevo cliente
         </Link>

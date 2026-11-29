@@ -41,16 +41,16 @@ function NuevoProducto() {
   };
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-md pb-10">
-      <header className="superficie-cuero relative rounded-b-4xl px-5 pb-7 pt-8">
+    <div className="mx-auto min-h-screen w-full max-w-6xl pb-10">
+      <header className="superficie-cuero relative rounded-b-4xl px-5 md:px-8 pb-7 pt-8">
         <MarcaTauro />
-        <Link to="/inventario" className="text-sm text-accent">
+        <Link to="/inventario" className="inline-block py-1 text-sm text-accent">
           ← Volver al inventario
         </Link>
         <h1 className="mt-2 text-2xl font-semibold">Agregar producto</h1>
       </header>
 
-      <form onSubmit={guardar} className="space-y-5 px-5 py-6">
+      <form onSubmit={guardar} className="mx-auto w-full max-w-2xl space-y-5 px-5 py-6 md:px-8">
         <div>
           <label className={etiqueta} htmlFor="nombre">
             Nombre del producto
