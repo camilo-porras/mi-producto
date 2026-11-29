@@ -57,7 +57,7 @@ function Clientes() {
             {clientes.length === 0 ? "Todavía no hay clientes." : "Ningún cliente coincide."}
           </p>
         ) : (
-          <ul className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <ul className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
             {lista.map((c) => (
               <li key={c.id}>
                 <Link to="/clientes/$id" params={{ id: c.id }} className="tarjeta-cuero block p-4">

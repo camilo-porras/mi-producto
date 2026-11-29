@@ -87,7 +87,7 @@ function Inicio() {
           <h2 className="text-xl font-semibold">Pedidos del día</h2>
         </div>
 
-        <ul className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {ordenados.map((p) => {
             const totalPedido = p.total;
             const esPendienteAlto = !p.entregado && !p.solicitado && totalPedido > 50000;

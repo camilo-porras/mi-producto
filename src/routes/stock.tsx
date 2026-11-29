@@ -63,7 +63,7 @@ function Inventario() {
         <p className="mt-1 pr-24 text-sm text-accent">Registra entradas y salidas de producto</p>
       </header>
 
-      <main className="grid gap-4 px-5 py-6 md:grid-cols-2 md:px-8 xl:grid-cols-3">
+      <main className="grid grid-cols-1 gap-4 px-5 py-6 md:grid-cols-2 md:px-8 xl:grid-cols-3">
         {mensaje ? (
           <p
             role="status"

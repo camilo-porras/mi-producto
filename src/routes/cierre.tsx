@@ -41,7 +41,7 @@ function Cierre() {
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-4xl gap-4 px-5 py-6 md:grid-cols-2 md:px-8">
+      <main className="mx-auto grid max-w-4xl grid-cols-1 gap-4 px-5 py-6 md:grid-cols-2 md:px-8">
         <div className="tarjeta-cuero flex items-center justify-between p-5">
           <span className="text-lg font-semibold">Efectivo</span>
           <span className="text-2xl font-bold text-primary">{formatoPesos(efectivo)}</span>
@@ -62,7 +62,7 @@ function Cierre() {
           </div>
         </div>
 
-        <div className="tarjeta-cuero p-5 md:col-span-2">
+        <div className="tarjeta-cuero min-w-0 p-5 md:col-span-2">
           <h2 className="text-lg font-semibold">Por cobrar (pendientes)</h2>
           <p className="mt-2 text-2xl font-bold text-primary">{formatoPesos(total(pendientes))}</p>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
@@ -70,7 +70,7 @@ function Cierre() {
               <li>Todo entregado. ¡Buen día de trabajo!</li>
             ) : (
               pendientes.map((p) => (
-                <li key={p.id} className="flex justify-between gap-3">
+                <li key={p.id} className="flex min-w-0 justify-between gap-3">
                   <span className="truncate">
                     {p.cliente} · {resumenLineas(p)}
                   </span>

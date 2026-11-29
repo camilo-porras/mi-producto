@@ -45,7 +45,7 @@ function Anulados() {
         ) : anulados.length === 0 ? (
           <p className="text-sm text-muted-foreground">Todavía no hay pedidos anulados.</p>
         ) : (
-          <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
             {anulados.map((a) => (
               <li key={a.id} className="tarjeta-cuero p-4">
                 <div className="flex items-start justify-between gap-3">
