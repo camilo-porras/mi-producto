@@ -159,7 +159,7 @@ export function AppCliente() {
             {catalogo.length === 0 ? (
               <p className="text-sm text-muted-foreground">Todavía no hay productos.</p>
             ) : (
-              <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {catalogo.map((p) => {
                   const cantidad = cantidades[p.id] ?? 0;
                   return (
@@ -217,7 +217,7 @@ export function AppCliente() {
           solicitudes.length === 0 ? (
             <p className="text-sm text-muted-foreground">Todavía no has solicitado pedidos.</p>
           ) : (
-            <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
               {solicitudes.map((s) => {
                 const estado = ESTADOS[s.estado] ?? ESTADOS["Solicitado"]!;
                 const total = Number(s.monto ?? 0);
