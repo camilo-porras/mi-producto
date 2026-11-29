@@ -103,9 +103,9 @@ export function AppCliente() {
   };
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-md pb-32">
-      <header className="superficie-cuero relative rounded-b-4xl px-5 pb-7 pt-8">
-        <MarcaTauro className="pointer-events-none absolute right-5 top-7 h-20 w-20 object-contain" />
+    <div className="mx-auto min-h-screen w-full max-w-6xl pb-32">
+      <header className="superficie-cuero relative rounded-b-4xl px-5 md:px-8 pb-7 pt-8">
+        <MarcaTauro className="pointer-events-none absolute right-5 top-7 h-20 w-20 md:right-8 object-contain" />
         <p className="text-sm uppercase tracking-widest text-accent">Mano Facturas Tauro</p>
         <h1 className="mt-1 pr-24 text-2xl font-semibold">Hola, {perfil?.nombre}</h1>
         <button
@@ -117,7 +117,7 @@ export function AppCliente() {
         </button>
       </header>
 
-      <div className="mt-5 grid grid-cols-2 gap-3 px-5">
+      <div className="mx-auto mt-5 grid max-w-xl grid-cols-2 gap-3 px-5 md:px-8">
         {(["productos", "solicitudes"] as const).map((p) => (
           <button
             key={p}
@@ -134,7 +134,7 @@ export function AppCliente() {
         ))}
       </div>
 
-      <main className="space-y-4 px-5 py-5">
+      <main className="space-y-4 px-5 py-5 md:px-8">
         {aviso ? (
           <p
             role="status"
@@ -159,7 +159,7 @@ export function AppCliente() {
             {catalogo.length === 0 ? (
               <p className="text-sm text-muted-foreground">Todavía no hay productos.</p>
             ) : (
-              <ul className="space-y-3">
+              <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {catalogo.map((p) => {
                   const cantidad = cantidades[p.id] ?? 0;
                   return (
@@ -217,7 +217,7 @@ export function AppCliente() {
           solicitudes.length === 0 ? (
             <p className="text-sm text-muted-foreground">Todavía no has solicitado pedidos.</p>
           ) : (
-            <ul className="space-y-3">
+            <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {solicitudes.map((s) => {
                 const estado = ESTADOS[s.estado] ?? ESTADOS["Solicitado"]!;
                 const total = Number(s.monto ?? 0);
@@ -259,12 +259,12 @@ export function AppCliente() {
       </main>
 
       {pestana === "productos" ? (
-        <div className="fixed bottom-0 left-1/2 w-full max-w-md -translate-x-1/2 bg-gradient-to-t from-background via-background to-transparent p-5">
+        <div className="fixed inset-x-0 bottom-0 bg-gradient-to-t from-background via-background to-transparent p-5 md:px-8">
           <button
             type="button"
             onClick={solicitar}
             disabled={enviando || elegidos.length === 0}
-            className="superficie-cuero h-16 w-full rounded-2xl text-xl font-bold shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
+            className="superficie-cuero mx-auto block h-16 w-full rounded-2xl text-xl font-bold shadow-lg disabled:cursor-not-allowed disabled:opacity-60 md:max-w-xl"
           >
             {enviando
               ? "Enviando…"

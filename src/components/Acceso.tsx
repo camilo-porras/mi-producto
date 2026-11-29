@@ -29,15 +29,15 @@ export function Acceso() {
   const [modo, setModo] = useState<Modo>("elegir");
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-md pb-10">
-      <header className="superficie-cuero relative rounded-b-4xl px-5 pb-8 pt-8">
-        <MarcaTauro className="pointer-events-none absolute right-5 top-7 h-20 w-20 object-contain" />
+    <div className="mx-auto min-h-screen w-full max-w-6xl pb-10">
+      <header className="superficie-cuero relative rounded-b-4xl px-5 md:px-8 pb-8 pt-8">
+        <MarcaTauro className="pointer-events-none absolute right-5 top-7 h-20 w-20 md:right-8 object-contain" />
         <p className="text-sm uppercase tracking-widest text-accent">Mano Facturas Tauro</p>
         <h1 className="mt-1 pr-24 text-3xl font-semibold">Tauro Control</h1>
         <p className="mt-2 pr-24 text-sm text-accent">Inicia sesión para continuar</p>
       </header>
 
-      <main className="px-5 py-6">
+      <main className="mx-auto w-full max-w-xl px-5 py-6 md:px-8">
         {modo === "elegir" ? <Elegir onElegir={setModo} /> : null}
         {modo === "dueno" || modo === "ayudante" ? (
           <IngresoPersonal quien={modo} onVolver={() => setModo("elegir")} />
