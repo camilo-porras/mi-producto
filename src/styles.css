@@ -148,3 +148,32 @@
   box-shadow: var(--sombra-suave);
 }
 
+
+/*
+ * Barra fija con el botón principal de cada pantalla (ej. "+ Nuevo pedido").
+ * En celular queda justo encima de la barra de navegación inferior (4rem).
+ * En computador (lg) queda al pie del área de contenido, a la derecha de la barra lateral (15rem).
+ */
+@utility barra-accion {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  padding: 1.25rem;
+  background-image: linear-gradient(
+    to top,
+    var(--color-background),
+    var(--color-background) 45%,
+    transparent
+  );
+
+  @media (min-width: 48rem) {
+    padding-inline: 2rem;
+  }
+
+  @media (min-width: 64rem) {
+    left: 15rem;
+    bottom: 0;
+  }
+}
