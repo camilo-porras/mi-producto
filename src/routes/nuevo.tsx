@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { formatoPesos, usePedidos, type FormaPago, type LineaForm } from "@/lib/pedidos";
 import { useAuth } from "@/lib/auth";
+import { useParametros } from "@/lib/empresa";
 import { SelectorCliente } from "@/components/SelectorCliente";
 import { LineasPedido, lineaNueva, lineasValidas, totalDe } from "@/components/LineasPedido";
 import { MarcaEmpresa } from "@/components/MarcaEmpresa";
@@ -28,7 +29,8 @@ function NuevoPedido() {
   const navigate = useNavigate();
   const [clienteId, setClienteId] = useState("");
   const [lineas, setLineas] = useState<LineaForm[]>([]);
-  const [formaPago, setFormaPago] = useState<FormaPago>("efectivo");
+  const { formasPago } = useParametros();
+  const [formaPago, setFormaPago] = useState<FormaPago>(formasPago[0] ?? "efectivo");
   const { perfil } = useAuth();
   const registradoPor = perfil?.nombre ?? "—";
   const [guardando, setGuardando] = useState(false);
@@ -79,7 +81,7 @@ function NuevoPedido() {
         <div>
           <span className={etiqueta}>Forma de pago</span>
           <div className="grid grid-cols-2 gap-3">
-            {(["efectivo", "transferencia"] as FormaPago[]).map((f) => (
+            {formasPago.map((f) => (
               <button
                 key={f}
                 type="button"

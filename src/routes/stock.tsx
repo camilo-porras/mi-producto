@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { STOCK_BAJO, usePedidos } from "@/lib/pedidos";
+import { usePedidos } from "@/lib/pedidos";
+import { useParametros } from "@/lib/empresa";
 import { MarcaEmpresa } from "@/components/MarcaEmpresa";
 
 export const Route = createFileRoute("/stock")({
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/stock")({
 type Mensaje = { tipo: "ok" | "error"; texto: string } | null;
 
 function Inventario() {
+  const { stockBajo } = useParametros();
   const { productos, cargando, registrarMovimiento } = usePedidos();
   const [cantidades, setCantidades] = useState<Record<string, string>>({});
   const [ocupado, setOcupado] = useState<string | null>(null);
@@ -94,7 +96,7 @@ function Inventario() {
                     pendientes
                   </p>
                 ) : null}
-                {p.disponible <= STOCK_BAJO ? (
+                {p.disponible <= stockBajo ? (
                   <span className="mt-1 inline-block rounded-full bg-destructive/10 px-3 py-1 text-xs font-bold text-destructive">
                     {p.disponible === 0 ? "Agotado" : "Stock bajo"}
                   </span>

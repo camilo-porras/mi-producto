@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { formatoPesos, resumenLineas, STOCK_BAJO, usePedidos } from "@/lib/pedidos";
+import { formatoPesos, resumenLineas, usePedidos } from "@/lib/pedidos";
 import { useAuth } from "@/lib/auth";
 import { useEmpresa } from "@/lib/empresa";
 import { MarcaEmpresa } from "@/components/MarcaEmpresa";
@@ -27,8 +27,9 @@ export const Route = createFileRoute("/")({
 function Inicio() {
   const { pedidos, productos } = usePedidos();
   const { empresa } = useEmpresa();
+  const { stockBajo } = empresa.parametros;
   const { perfil, salir } = useAuth();
-  const porAgotarse = productos.filter((p) => p.disponible <= STOCK_BAJO).length;
+  const porAgotarse = productos.filter((p) => p.disponible <= stockBajo).length;
   // Primero las solicitudes por confirmar, luego los pendientes y al final los entregados
   const grupo = (p: { solicitado: boolean; entregado: boolean }) =>
     p.solicitado ? 0 : p.entregado ? 2 : 1;

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { STOCK_BAJO, formatoPesos, usePedidos } from "@/lib/pedidos";
+import { formatoPesos, usePedidos } from "@/lib/pedidos";
+import { useParametros } from "@/lib/empresa";
 import { MarcaEmpresa } from "@/components/MarcaEmpresa";
 
 export const Route = createFileRoute("/inventario")({
@@ -17,8 +18,9 @@ export const Route = createFileRoute("/inventario")({
 
 function Inventario() {
   const { productos, cargando } = usePedidos();
+  const { stockBajo } = useParametros();
   const ordenados = [...productos].sort((a, b) => a.disponible - b.disponible);
-  const porAgotarse = productos.filter((p) => p.disponible <= STOCK_BAJO).length;
+  const porAgotarse = productos.filter((p) => p.disponible <= stockBajo).length;
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-6xl pb-48 md:pb-32">
@@ -71,7 +73,7 @@ function Inventario() {
                   ) : null}
                 </div>
                 <span className="flex shrink-0 items-center gap-2">
-                  {p.disponible <= STOCK_BAJO ? (
+                  {p.disponible <= stockBajo ? (
                     <span
                       className={`rounded-full px-3 py-1 text-xs font-bold ${
                         p.disponible === 0
@@ -116,7 +118,7 @@ function Inventario() {
                       {p.disponible}
                     </td>
                     <td className="px-5 py-3">
-                      {p.disponible <= STOCK_BAJO ? (
+                      {p.disponible <= stockBajo ? (
                         <span
                           className={`rounded-full px-3 py-1 text-xs font-bold ${
                             p.disponible === 0

@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { usePedidos } from "@/lib/pedidos";
-import { calcularSugerencias, detectarAlertas, DIAS_ANALISIS } from "@/lib/analisis-inventario";
+import { calcularSugerencias, detectarAlertas, MAX_PRODUCTOS_IA } from "@/lib/analisis-inventario";
+import { useParametros } from "@/lib/empresa";
 import { analizarInventarioIA } from "@/lib/ia.functions";
 import { MarcaEmpresa } from "@/components/MarcaEmpresa";
 
@@ -21,14 +22,19 @@ export const Route = createFileRoute("/asistente")({
 
 function Asistente() {
   const { productos, pedidos, cargando } = usePedidos();
+  const par = useParametros();
   const analizar = useServerFn(analizarInventarioIA);
   const [texto, setTexto] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pensando, setPensando] = useState(false);
+  const [uso, setUso] = useState<{ usadas: number; limite: number } | null>(null);
 
   // Paso 1 (RAG): solo los productos relevantes, calculados en código.
-  const sugerencias = useMemo(() => calcularSugerencias(productos, pedidos), [productos, pedidos]);
-  const alertas = useMemo(() => detectarAlertas(productos, pedidos), [productos, pedidos]);
+  const sugerencias = useMemo(
+    () => calcularSugerencias(productos, pedidos, par).slice(0, MAX_PRODUCTOS_IA),
+    [productos, pedidos, par],
+  );
+  const alertas = useMemo(() => detectarAlertas(productos, pedidos, par), [productos, pedidos, par]);
 
   const pedirAnalisis = async () => {
     setPensando(true);
@@ -50,6 +56,7 @@ function Asistente() {
         },
       });
       setTexto(r.texto);
+      setUso({ usadas: r.usadas, limite: r.limite });
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo obtener la recomendación.");
     } finally {
@@ -84,7 +91,7 @@ function Asistente() {
                     <p className="truncate font-semibold">{s.producto}</p>
                     <p className="text-xs text-muted-foreground">
                       {s.disponible} disponible{s.disponible === 1 ? "" : "s"} · vendió{" "}
-                      {s.vendido30d} en {DIAS_ANALISIS} días
+                      {s.vendido30d} en {par.diasAnalisis} días
                     </p>
                   </div>
                   <span className="shrink-0 rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">
@@ -108,6 +115,12 @@ function Asistente() {
         {error ? (
           <p role="alert" className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm font-bold text-destructive">
             {error} La lista de arriba sigue siendo válida.
+          </p>
+        ) : null}
+
+        {uso ? (
+          <p className="text-xs text-muted-foreground">
+            Consultas de IA de tu empresa este mes: {uso.usadas} de {uso.limite}
           </p>
         ) : null}
 
