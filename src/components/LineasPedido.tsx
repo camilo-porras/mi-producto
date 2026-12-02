@@ -1,4 +1,5 @@
-import { STOCK_BAJO, formatoPesos, type LineaForm, type ProductoVista } from "@/lib/pedidos";
+import { formatoPesos, type LineaForm, type ProductoVista } from "@/lib/pedidos";
+import { useParametros } from "@/lib/empresa";
 
 const etiqueta = "block text-sm font-bold text-muted-foreground mb-2";
 const campo =
@@ -47,6 +48,7 @@ type Props = {
 
 // Los renglones de un pedido: cada uno es un producto con su cantidad y su precio.
 export function LineasPedido({ lineas, onChange, productos, propias }: Props) {
+  const { stockBajo } = useParametros();
   const cambiar = (i: number, cambio: Partial<LineaForm>) =>
     onChange(lineas.map((l, k) => (k === i ? { ...l, ...cambio } : l)));
   const quitar = (i: number) => onChange(lineas.filter((_, k) => k !== i));
@@ -111,7 +113,7 @@ export function LineasPedido({ lineas, onChange, productos, propias }: Props) {
                     Disponibles: {limite}
                     {noAlcanza
                       ? ` · pides ${l.cantidad}: no puedes tomar este pedido`
-                      : limite <= STOCK_BAJO
+                      : limite <= stockBajo
                         ? " · stock bajo"
                         : ""}
                   </p>

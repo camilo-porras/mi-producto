@@ -2,12 +2,14 @@ import { Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { usePedidos } from "@/lib/pedidos";
 import { detectarAlertas } from "@/lib/analisis-inventario";
+import { useParametros } from "@/lib/empresa";
 
 // Aviso para Don Tauro y el Ayudante (esta parte de la app solo la ve el personal).
 // La detección es lógica en código: instantánea y sin costo de API.
 export function AlertasIA() {
   const { productos, pedidos, cargando } = usePedidos();
-  const alertas = useMemo(() => detectarAlertas(productos, pedidos), [productos, pedidos]);
+  const par = useParametros();
+  const alertas = useMemo(() => detectarAlertas(productos, pedidos, par), [productos, pedidos, par]);
 
   if (cargando) return null;
 

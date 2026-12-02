@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Banknote, ClipboardList, Package, Sparkles, Users, XCircle } from "lucide-react";
+import { Banknote, ClipboardList, Package, Settings, Sparkles, Users, XCircle } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useEmpresa } from "@/lib/empresa";
 import { MarcaEmpresa } from "@/components/MarcaEmpresa";
@@ -9,7 +9,7 @@ import { MarcaEmpresa } from "@/components/MarcaEmpresa";
 //  · Celular y tablet  -> barra de pestañas fija abajo
 //  · Computador (lg+)  -> barra lateral a la izquierda
 type Item = {
-  to: "/" | "/inventario" | "/clientes" | "/anulados" | "/cierre" | "/asistente";
+  to: "/" | "/inventario" | "/clientes" | "/anulados" | "/cierre" | "/asistente" | "/parametros";
   etiqueta: string;
   icono: typeof Package;
   // Rutas "hijas" que también deben marcar este ítem como activo
@@ -28,13 +28,19 @@ const ITEMS: Item[] = [
   { to: "/anulados", etiqueta: "Anulados", icono: XCircle },
   { to: "/cierre", etiqueta: "Cierre", icono: Banknote },
   { to: "/asistente", etiqueta: "Asistente", icono: Sparkles },
+  { to: "/parametros", etiqueta: "Parámetros", icono: Settings },
 ];
 
 export function NavegacionPersonal({ children }: { children: ReactNode }) {
   const { perfil, esAdmin, salir } = useAuth();
   const { empresa } = useEmpresa();
-  // Hasta el paso 5 (parámetro usuario_puede_ver_cierre) el cierre es solo del admin
-  const items = ITEMS.filter((i) => i.to !== "/cierre" || esAdmin);
+  // El cierre es del admin; el usuario lo ve solo si la empresa lo permite (usuario_puede_ver_cierre)
+  const puedeVerCierre = esAdmin || empresa.parametros.usuarioPuedeVerCierre;
+  const items = ITEMS.filter((i) => {
+    if (i.to === "/cierre") return puedeVerCierre;
+    if (i.to === "/parametros") return esAdmin; // solo el admin cambia los parámetros
+    return true;
+  });
   const ruta = useRouterState({ select: (s) => s.location.pathname });
 
   const activo = (i: Item) => {
