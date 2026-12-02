@@ -1,13 +1,36 @@
+import { useEffect, useState } from "react";
 import { useEmpresa } from "@/lib/empresa";
+import logoTauro from "@/assets/tauro-logo.png";
 
 const base =
   "pointer-events-none absolute right-4 top-1/2 h-28 w-28 -translate-y-1/2 object-contain";
 
-// Logo de la empresa; si no tiene, un círculo con su inicial.
+// Una ruta relativa ("tauro.png") se rompe en páginas como /comprobante/123:
+// se vuelve absoluta ("/tauro.png"). Las URL completas (https:, data:) no se tocan.
+const normalizar = (url: string) => {
+  const u = url.trim();
+  return /^(https?:|data:|blob:|\/)/i.test(u) ? u : `/${u}`;
+};
+
+// Logo de la empresa. Si no tiene o no carga: el logo de Tauro (solo para el slug "tauro")
+// y, para las demás empresas, un círculo con su inicial.
 export function MarcaEmpresa({ className = base }: { className?: string }) {
   const { empresa } = useEmpresa();
-  if (empresa.logoUrl) {
-    return <img src={empresa.logoUrl} alt={`Logo de ${empresa.nombre}`} className={className} />;
+  const [fallo, setFallo] = useState(false);
+  useEffect(() => setFallo(false), [empresa.logoUrl]);
+
+  if (empresa.logoUrl && !fallo) {
+    return (
+      <img
+        src={normalizar(empresa.logoUrl)}
+        alt={`Logo de ${empresa.nombre}`}
+        className={className}
+        onError={() => setFallo(true)}
+      />
+    );
+  }
+  if (empresa.slug === "tauro") {
+    return <img src={logoTauro} alt={`Logo de ${empresa.nombre}`} className={className} />;
   }
   return (
     <div
