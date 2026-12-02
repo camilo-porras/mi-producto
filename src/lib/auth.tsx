@@ -10,10 +10,19 @@ import {
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 
-export type Rol = "dueno" | "ayudante" | "cliente";
-export type Perfil = { id: string; rol: Rol; nombre: string };
+export type Rol = "superadmin" | "admin" | "usuario" | "cliente";
+export type Perfil = {
+  id: string;
+  rol: Rol;
+  nombre: string;
+  empresaId: string | null;
+  activo: boolean;
+  // Estado de la empresa (null para el superadmin)
+  empresaEstado: "en prueba" | "activa" | "suspendida" | null;
+};
 
 export type DatosRegistro = {
+  empresa: string; // slug de la empresa a la que se registra
   correo: string;
   clave: string;
   nombre: string;
@@ -29,6 +38,8 @@ type Auth = {
   sesion: Session | null;
   perfil: Perfil | null;
   esPersonal: boolean;
+  esAdmin: boolean;
+  esSuperadmin: boolean;
   ingresar: (correo: string, clave: string) => Promise<void>;
   registrarCliente: (datos: DatosRegistro) => Promise<{ requiereConfirmar: boolean }>;
   salir: () => Promise<void>;
@@ -45,6 +56,8 @@ const traducir = (mensaje: string) => {
   if (m.includes("at least 6")) return "La contraseña debe tener al menos 6 caracteres";
   if (m.includes("email not confirmed"))
     return "Confirma tu correo antes de ingresar (revisa tu bandeja de entrada)";
+  if (m.includes("database error"))
+    return "No pudimos crear la cuenta. Entra por el enlace de tu empresa e intenta de nuevo";
   if (m.includes("rate limit") || m.includes("too many"))
     return "Demasiados intentos. Espera un momento e intenta de nuevo";
   if (m.includes("valid email") || m.includes("invalid email")) return "Escribe un correo válido";
@@ -89,14 +102,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setCargandoPerfil(true);
     supabase
       .from("perfiles")
-      .select("id, rol, nombre")
+      .select("id, rol, nombre, empresa_id, activo")
       .eq("id", usuarioId)
       .maybeSingle()
-      .then(({ data, error }) => {
-        if (!activo) return;
+      .then(async ({ data, error }) => {
         if (error) console.error("No se pudo leer el perfil:", error);
+        // La empresa se lee aparte: RLS solo entrega la propia (aunque esté suspendida)
+        let empresaEstado: Perfil["empresaEstado"] = null;
+        if (data?.empresa_id) {
+          const { data: emp } = await supabase
+            .from("empresas")
+            .select("estado")
+            .eq("id", data.empresa_id)
+            .maybeSingle();
+          empresaEstado = (emp?.estado as Perfil["empresaEstado"]) ?? null;
+        }
+        if (!activo) return;
         setPerfil(
-          data ? { id: data.id, rol: data.rol as Rol, nombre: data.nombre ?? "Cliente" } : null,
+          data
+            ? {
+                id: data.id,
+                rol: data.rol as Rol,
+                nombre: data.nombre ?? "Cliente",
+                empresaId: data.empresa_id ?? null,
+                activo: data.activo ?? true,
+                empresaEstado,
+              }
+            : null,
         );
         setCargandoPerfil(false);
       });
@@ -122,6 +154,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       options: {
         data: {
           registro: "cliente",
+          empresa: d.empresa,
           nombre: d.nombre.trim(),
           negocio: d.negocio.trim(),
           telefono: d.telefono.trim(),
@@ -145,7 +178,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       cargando: !sesionLista || (!!sesion && cargandoPerfil),
       sesion,
       perfil,
-      esPersonal: perfil?.rol === "dueno" || perfil?.rol === "ayudante",
+      // Personal = admin o usuario de una empresa, con cuenta activa y empresa no suspendida
+      esPersonal:
+        (perfil?.rol === "admin" || perfil?.rol === "usuario") &&
+        !!perfil?.activo &&
+        perfil?.empresaEstado !== "suspendida",
+      esAdmin: perfil?.rol === "admin" && !!perfil?.activo && perfil?.empresaEstado !== "suspendida",
+      esSuperadmin: perfil?.rol === "superadmin" && !!perfil?.activo,
       ingresar,
       registrarCliente,
       salir,
