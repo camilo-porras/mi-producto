@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { formatoPesos } from "@/lib/pedidos";
 import { supabase } from "@/lib/supabase";
-import { MarcaTauro } from "@/components/MarcaTauro";
+import { useEmpresa } from "@/lib/empresa";
+import { MarcaEmpresa } from "@/components/MarcaEmpresa";
 
 type ItemCatalogo = { id: string; nombre: string; precio: number | string; disponible: number };
 
@@ -34,6 +35,7 @@ const fechaCorta = (iso: string) =>
 // Lo que ve y puede hacer un CLIENTE: mirar los productos y solicitar pedidos.
 export function AppCliente() {
   const { perfil, salir } = useAuth();
+  const { empresa } = useEmpresa();
   const [pestana, setPestana] = useState<"productos" | "solicitudes">("productos");
   const [catalogo, setCatalogo] = useState<ItemCatalogo[]>([]);
   const [solicitudes, setSolicitudes] = useState<Solicitud[]>([]);
@@ -96,7 +98,7 @@ export function AppCliente() {
     await cargar();
     setAviso({
       tipo: "ok",
-      texto: "Solicitud enviada. Don Tauro la revisará y te confirmará.",
+      texto: "Solicitud enviada. La empresa la revisará y te confirmará.",
     });
     setPestana("solicitudes");
     setEnviando(false);
@@ -105,8 +107,8 @@ export function AppCliente() {
   return (
     <div className="mx-auto min-h-screen w-full max-w-6xl pb-32">
       <header className="superficie-cuero relative rounded-b-4xl px-5 md:px-8 pb-7 pt-8">
-        <MarcaTauro className="pointer-events-none absolute right-5 top-7 h-20 w-20 md:right-8 object-contain" />
-        <p className="text-sm uppercase tracking-widest text-accent">Mano Facturas Tauro</p>
+        <MarcaEmpresa className="pointer-events-none absolute right-5 top-7 h-20 w-20 md:right-8 object-contain" />
+        <p className="text-sm uppercase tracking-widest text-accent">{empresa.nombre}</p>
         <h1 className="mt-1 pr-24 text-2xl font-semibold">Hola, {perfil?.nombre}</h1>
         <button
           type="button"
@@ -153,7 +155,7 @@ export function AppCliente() {
         {!cargando && pestana === "productos" ? (
           <>
             <p className="text-sm text-muted-foreground">
-              Elige cuántas unidades quieres de cada producto. Don Tauro revisará tu solicitud y te
+              Elige cuántas unidades quieres de cada producto. La empresa revisará tu solicitud y te
               la confirmará. Los precios y las cantidades los define el negocio.
             </p>
             {catalogo.length === 0 ? (

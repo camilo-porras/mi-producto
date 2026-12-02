@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useAuth } from "@/lib/auth";
-import { CUENTAS_PERSONAL } from "@/lib/acceso";
-import { MarcaTauro } from "@/components/MarcaTauro";
+import { useEmpresa } from "@/lib/empresa";
+import { MarcaEmpresa } from "@/components/MarcaEmpresa";
 
 const etiqueta = "block text-sm font-bold text-muted-foreground mb-2";
 const campo =
@@ -11,7 +11,7 @@ const botonPrincipal =
 const botonSecundario =
   "h-14 w-full rounded-2xl border-2 border-primary bg-card text-base font-bold text-primary";
 
-type Modo = "elegir" | "dueno" | "ayudante" | "cliente" | "registro";
+type Modo = "elegir" | "personal" | "cliente" | "registro";
 
 function Mensaje({ texto }: { texto: string }) {
   return texto ? (
@@ -24,28 +24,36 @@ function Mensaje({ texto }: { texto: string }) {
   ) : null;
 }
 
-// Pantalla de acceso: Don Tauro, Ayudante o Cliente (con correo y contraseña).
+// Pantalla de acceso: personal de la empresa o cliente (con correo y contraseña).
 export function Acceso() {
   const [modo, setModo] = useState<Modo>("elegir");
+  const { empresa, estado, slug } = useEmpresa();
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-6xl pb-10">
       <header className="superficie-cuero relative rounded-b-4xl px-5 md:px-8 pb-8 pt-8">
-        <MarcaTauro className="pointer-events-none absolute right-5 top-7 h-20 w-20 md:right-8 object-contain" />
-        <p className="text-sm uppercase tracking-widest text-accent">Mano Facturas Tauro</p>
-        <h1 className="mt-1 pr-24 text-3xl font-semibold">Tauro Control</h1>
+        <MarcaEmpresa className="pointer-events-none absolute right-5 top-7 h-20 w-20 md:right-8 object-contain" />
+        <p className="text-sm uppercase tracking-widest text-accent">{empresa.nombre}</p>
+        <h1 className="mt-1 pr-24 text-3xl font-semibold">{empresa.nombreApp}</h1>
         <p className="mt-2 pr-24 text-sm text-accent">Inicia sesión para continuar</p>
       </header>
 
       <main className="mx-auto w-full max-w-xl px-5 py-6 md:px-8">
-        {modo === "elegir" ? <Elegir onElegir={setModo} /> : null}
-        {modo === "dueno" || modo === "ayudante" ? (
-          <IngresoPersonal quien={modo} onVolver={() => setModo("elegir")} />
+        {estado === "no-encontrada" ? (
+          <p
+            role="alert"
+            className="mb-5 rounded-2xl bg-destructive/10 px-4 py-3 text-sm font-bold text-destructive"
+          >
+            No encontramos esa empresa o no está activa. Revisa el enlace que te dieron.
+          </p>
         ) : null}
+        {modo === "elegir" ? <Elegir onElegir={setModo} /> : null}
+        {modo === "personal" ? <IngresoPersonal onVolver={() => setModo("elegir")} /> : null}
         {modo === "cliente" ? (
           <IngresoCliente
             onVolver={() => setModo("elegir")}
             onRegistro={() => setModo("registro")}
+            puedeRegistrar={!!slug}
           />
         ) : null}
         {modo === "registro" ? <Registro onVolver={() => setModo("cliente")} /> : null}
@@ -58,11 +66,8 @@ function Elegir({ onElegir }: { onElegir: (m: Modo) => void }) {
   return (
     <div className="space-y-4">
       <p className="text-lg font-semibold">¿Cómo quieres ingresar?</p>
-      <button type="button" onClick={() => onElegir("dueno")} className={botonPrincipal}>
-        Don Tauro
-      </button>
-      <button type="button" onClick={() => onElegir("ayudante")} className={botonPrincipal}>
-        Ayudante
+      <button type="button" onClick={() => onElegir("personal")} className={botonPrincipal}>
+        Soy del equipo
       </button>
       <button type="button" onClick={() => onElegir("cliente")} className={botonSecundario}>
         Soy cliente
@@ -71,41 +76,43 @@ function Elegir({ onElegir }: { onElegir: (m: Modo) => void }) {
   );
 }
 
-function IngresoPersonal({
-  quien,
-  onVolver,
-}: {
-  quien: "dueno" | "ayudante";
-  onVolver: () => void;
-}) {
+function IngresoPersonal({ onVolver }: { onVolver: () => void }) {
   const { ingresar } = useAuth();
-  const cuenta = CUENTAS_PERSONAL[quien];
+  const [correo, setCorreo] = useState("");
   const [clave, setClave] = useState("");
   const [error, setError] = useState("");
   const [entrando, setEntrando] = useState(false);
 
   const enviar = async (e: FormEvent) => {
     e.preventDefault();
-    if (!clave) return;
+    if (!correo.trim() || !clave) return;
     setEntrando(true);
     setError("");
     try {
-      await ingresar(cuenta.correo, clave);
+      await ingresar(correo, clave);
     } catch (err) {
-      setError(
-        err instanceof Error && err.message.includes("incorrectos")
-          ? "Contraseña incorrecta"
-          : err instanceof Error
-            ? err.message
-            : "No pudimos ingresar",
-      );
+      setError(err instanceof Error ? err.message : "No pudimos ingresar");
       setEntrando(false);
     }
   };
 
   return (
     <form onSubmit={enviar} className="space-y-5">
-      <p className="text-lg font-semibold">Ingresar como {cuenta.nombre}</p>
+      <p className="text-lg font-semibold">Ingreso del equipo</p>
+      <div>
+        <label className={etiqueta} htmlFor="correo-personal">
+          Correo electrónico
+        </label>
+        <input
+          id="correo-personal"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          className={campo}
+          value={correo}
+          onChange={(e) => setCorreo(e.target.value)}
+        />
+      </div>
       <div>
         <label className={etiqueta} htmlFor="clave-personal">
           Contraseña
@@ -120,7 +127,7 @@ function IngresoPersonal({
         />
       </div>
       <Mensaje texto={error} />
-      <button type="submit" disabled={entrando || !clave} className={botonPrincipal}>
+      <button type="submit" disabled={entrando || !correo.trim() || !clave} className={botonPrincipal}>
         {entrando ? "Ingresando…" : "Ingresar"}
       </button>
       <button type="button" onClick={onVolver} className={botonSecundario}>
@@ -133,9 +140,11 @@ function IngresoPersonal({
 function IngresoCliente({
   onVolver,
   onRegistro,
+  puedeRegistrar,
 }: {
   onVolver: () => void;
   onRegistro: () => void;
+  puedeRegistrar: boolean;
 }) {
   const { ingresar } = useAuth();
   const [correo, setCorreo] = useState("");
@@ -195,9 +204,15 @@ function IngresoCliente({
       >
         {entrando ? "Ingresando…" : "Ingresar"}
       </button>
-      <button type="button" onClick={onRegistro} className={botonSecundario}>
-        Crear cuenta nueva
-      </button>
+      {puedeRegistrar ? (
+        <button type="button" onClick={onRegistro} className={botonSecundario}>
+          Crear cuenta nueva
+        </button>
+      ) : (
+        <p className="text-center text-sm text-muted-foreground">
+          Para crear una cuenta, entra por el enlace de tu empresa.
+        </p>
+      )}
       <button
         type="button"
         onClick={onVolver}
@@ -211,6 +226,7 @@ function IngresoCliente({
 
 function Registro({ onVolver }: { onVolver: () => void }) {
   const { registrarCliente } = useAuth();
+  const { slug } = useEmpresa();
   const [d, setD] = useState({
     nombre: "",
     negocio: "",
@@ -231,6 +247,10 @@ function Registro({ onVolver }: { onVolver: () => void }) {
 
   const enviar = async (e: FormEvent) => {
     e.preventDefault();
+    if (!slug) {
+      setError("Entra por el enlace de tu empresa para crear la cuenta.");
+      return;
+    }
     const faltan = [
       !d.nombre.trim() && "tu nombre",
       !d.telefono.trim() && "el teléfono",
@@ -256,6 +276,7 @@ function Registro({ onVolver }: { onVolver: () => void }) {
     setError("");
     try {
       const { requiereConfirmar } = await registrarCliente({
+        empresa: slug,
         correo: d.correo,
         clave: d.clave,
         nombre: d.nombre,

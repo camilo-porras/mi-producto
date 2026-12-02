@@ -2,9 +2,10 @@ import type { ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Banknote, ClipboardList, Package, Sparkles, Users, XCircle } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { MarcaTauro } from "@/components/MarcaTauro";
+import { useEmpresa } from "@/lib/empresa";
+import { MarcaEmpresa } from "@/components/MarcaEmpresa";
 
-// Solo diseño: menú de navegación del personal (Don Tauro y Ayudante).
+// Solo diseño: menú de navegación del personal (admin y usuario).
 //  · Celular y tablet  -> barra de pestañas fija abajo
 //  · Computador (lg+)  -> barra lateral a la izquierda
 type Item = {
@@ -30,7 +31,10 @@ const ITEMS: Item[] = [
 ];
 
 export function NavegacionPersonal({ children }: { children: ReactNode }) {
-  const { perfil, salir } = useAuth();
+  const { perfil, esAdmin, salir } = useAuth();
+  const { empresa } = useEmpresa();
+  // Hasta el paso 5 (parámetro usuario_puede_ver_cierre) el cierre es solo del admin
+  const items = ITEMS.filter((i) => i.to !== "/cierre" || esAdmin);
   const ruta = useRouterState({ select: (s) => s.location.pathname });
 
   const activo = (i: Item) => {
@@ -43,13 +47,13 @@ export function NavegacionPersonal({ children }: { children: ReactNode }) {
       {/* Barra lateral: solo computador */}
       <aside className="superficie-cuero fixed inset-y-0 left-0 z-40 hidden w-60 flex-col px-4 py-6 lg:flex">
         <div className="relative flex flex-col items-center px-2 pb-6 text-center">
-          <MarcaTauro className="h-20 w-20 object-contain" />
-          <p className="mt-2 text-xs uppercase tracking-widest text-accent">Mano Facturas Tauro</p>
-          <p className="text-lg font-semibold">Tauro Control</p>
+          <MarcaEmpresa className="h-20 w-20 object-contain" />
+          <p className="mt-2 text-xs uppercase tracking-widest text-accent">{empresa.nombre}</p>
+          <p className="text-lg font-semibold">{empresa.nombreApp}</p>
         </div>
 
         <nav aria-label="Navegación principal" className="flex-1 space-y-1">
-          {ITEMS.map((i) => {
+          {items.map((i) => {
             const Icono = i.icono;
             return (
               <Link
@@ -81,8 +85,8 @@ export function NavegacionPersonal({ children }: { children: ReactNode }) {
         aria-label="Navegación principal"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.06)] lg:hidden"
       >
-        <ul className="mx-auto grid h-16 max-w-3xl grid-cols-6">
-          {ITEMS.map((i) => {
+        <ul className="mx-auto grid h-16 max-w-3xl grid-flow-col auto-cols-fr">
+          {items.map((i) => {
             const Icono = i.icono;
             const on = activo(i);
             return (
