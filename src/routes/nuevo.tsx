@@ -4,7 +4,7 @@ import { formatoPesos, usePedidos, type FormaPago, type LineaForm } from "@/lib/
 import { useAuth } from "@/lib/auth";
 import { SelectorCliente } from "@/components/SelectorCliente";
 import { LineasPedido, lineaNueva, lineasValidas, totalDe } from "@/components/LineasPedido";
-import { MarcaTauro } from "@/components/MarcaTauro";
+import { MarcaEmpresa } from "@/components/MarcaEmpresa";
 
 export const Route = createFileRoute("/nuevo")({
   head: () => ({
@@ -64,7 +64,7 @@ function NuevoPedido() {
   return (
     <div className="mx-auto min-h-screen w-full max-w-6xl pb-10">
       <header className="superficie-cuero relative rounded-b-4xl px-5 md:px-8 pb-7 pt-8">
-        <MarcaTauro />
+        <MarcaEmpresa />
         <Link to="/" className="inline-block py-1 text-sm text-accent">
           ← Volver
         </Link>

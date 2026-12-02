@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { usePedidos } from "@/lib/pedidos";
-import { MarcaTauro } from "@/components/MarcaTauro";
+import { MarcaEmpresa } from "@/components/MarcaEmpresa";
 
 export const Route = createFileRoute("/producto/$id")({
   head: () => ({
@@ -40,7 +40,7 @@ function EditarProducto() {
 
   const encabezado = (
     <header className="superficie-cuero relative rounded-b-4xl px-5 md:px-8 pb-7 pt-8">
-      <MarcaTauro />
+      <MarcaEmpresa />
       <Link to="/inventario" className="inline-block py-1 text-sm text-accent">
         ← Volver al inventario
       </Link>

@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { PedidosProvider } from "@/lib/pedidos";
 import { AuthProvider } from "@/lib/auth";
+import { EmpresaProvider } from "@/lib/empresa";
 import { PuertaDeAcceso } from "@/components/PuertaDeAcceso";
 import { NavegacionPersonal } from "@/components/NavegacionPersonal";
 
@@ -84,13 +85,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Tauro Control" },
       {
         name: "description",
-        content: "Control de pedidos y caja para Mano Facturas Tauro, artículos de cuero.",
+        content: "Control de pedidos, inventario y caja para negocios de manufactura y venta.",
       },
-      { name: "author", content: "Mano Facturas Tauro" },
       { property: "og:title", content: "Tauro Control" },
       {
         property: "og:description",
-        content: "Control de pedidos y caja para Mano Facturas Tauro, artículos de cuero.",
+        content: "Control de pedidos, inventario y caja para negocios de manufactura y venta.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -136,14 +136,16 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <PuertaDeAcceso>
-          <PedidosProvider>
-            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <NavegacionPersonal>
-              <Outlet />
-            </NavegacionPersonal>
-          </PedidosProvider>
-        </PuertaDeAcceso>
+        <EmpresaProvider>
+          <PuertaDeAcceso>
+            <PedidosProvider>
+              {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+              <NavegacionPersonal>
+                <Outlet />
+              </NavegacionPersonal>
+            </PedidosProvider>
+          </PuertaDeAcceso>
+        </EmpresaProvider>
       </AuthProvider>
     </QueryClientProvider>
   );

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { usePedidos } from "@/lib/pedidos";
 import { FormularioCliente } from "@/components/FormularioCliente";
-import { MarcaTauro } from "@/components/MarcaTauro";
+import { MarcaEmpresa } from "@/components/MarcaEmpresa";
 
 export const Route = createFileRoute("/clientes/nuevo")({
   head: () => ({
@@ -20,7 +20,7 @@ function NuevoCliente() {
   return (
     <div className="mx-auto min-h-screen w-full max-w-6xl pb-10">
       <header className="superficie-cuero relative rounded-b-4xl px-5 md:px-8 pb-7 pt-8">
-        <MarcaTauro />
+        <MarcaEmpresa />
         <Link to="/clientes" className="inline-block py-1 text-sm text-accent">
           ← Volver a clientes
         </Link>

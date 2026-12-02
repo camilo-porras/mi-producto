@@ -1,22 +1,23 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { formatoPesos, resumenLineas, STOCK_BAJO, usePedidos } from "@/lib/pedidos";
 import { useAuth } from "@/lib/auth";
-import { MarcaTauro } from "@/components/MarcaTauro";
+import { useEmpresa } from "@/lib/empresa";
+import { MarcaEmpresa } from "@/components/MarcaEmpresa";
 import { AlertasIA } from "@/components/AlertasIA";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Tauro Control | Pedidos de Mano Facturas Tauro" },
+      { title: "Pedidos | Tauro Control" },
       {
         name: "description",
         content:
-          "Registra pedidos de marroquinería, genera tirillas y controla entregas de Mano Facturas Tauro desde el celular.",
+          "Registra pedidos, genera comprobantes y controla entregas e inventario desde el celular.",
       },
-      { property: "og:title", content: "Tauro Control | Pedidos de Mano Facturas Tauro" },
+      { property: "og:title", content: "Pedidos | Tauro Control" },
       {
         property: "og:description",
-        content: "Pedidos, tirillas y cierre de caja para tu negocio de artículos de cuero.",
+        content: "Pedidos, comprobantes y cierre de caja para tu negocio.",
       },
     ],
   }),
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/")({
 
 function Inicio() {
   const { pedidos, productos } = usePedidos();
+  const { empresa } = useEmpresa();
   const { perfil, salir } = useAuth();
   const porAgotarse = productos.filter((p) => p.disponible <= STOCK_BAJO).length;
   // Primero las solicitudes por confirmar, luego los pendientes y al final los entregados
@@ -38,9 +40,9 @@ function Inicio() {
   return (
     <div className="mx-auto min-h-screen w-full max-w-6xl pb-32">
       <header className="superficie-cuero relative rounded-b-4xl px-5 md:px-8 pb-8 pt-8">
-        <MarcaTauro className="pointer-events-none absolute right-5 top-7 h-20 w-20 md:right-8 object-contain" />
-        <p className="text-sm uppercase tracking-widest text-accent">Mano Facturas Tauro</p>
-        <h1 className="mt-1 pr-24 text-3xl font-semibold">Tauro Control — Pedidos de Don Tauro</h1>
+        <MarcaEmpresa className="pointer-events-none absolute right-5 top-7 h-20 w-20 md:right-8 object-contain" />
+        <p className="text-sm uppercase tracking-widest text-accent">{empresa.nombre}</p>
+        <h1 className="mt-1 pr-24 text-3xl font-semibold">{empresa.nombreApp} — Pedidos</h1>
         <p className="mt-2 pr-24 text-sm text-accent">
           Sesión: {perfil?.nombre} ·{" "}
           <button type="button" onClick={salir} className="font-semibold underline">

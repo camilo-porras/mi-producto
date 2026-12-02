@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { usePedidos } from "@/lib/pedidos";
 import { FormularioCliente } from "@/components/FormularioCliente";
-import { MarcaTauro } from "@/components/MarcaTauro";
+import { MarcaEmpresa } from "@/components/MarcaEmpresa";
 
 export const Route = createFileRoute("/clientes/$id")({
   head: () => ({
@@ -23,7 +23,7 @@ function EditarCliente() {
 
   const encabezado = (
     <header className="superficie-cuero relative rounded-b-4xl px-5 md:px-8 pb-7 pt-8">
-      <MarcaTauro />
+      <MarcaEmpresa />
       <Link to="/clientes" className="inline-block py-1 text-sm text-accent">
         ← Volver a clientes
       </Link>

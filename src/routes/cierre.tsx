@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { formatoPesos, usePedidos, resumenLineas } from "@/lib/pedidos";
-import { MarcaTauro } from "@/components/MarcaTauro";
+import { MarcaEmpresa } from "@/components/MarcaEmpresa";
 
 export const Route = createFileRoute("/cierre")({
   head: () => ({
@@ -30,7 +30,7 @@ function Cierre() {
   return (
     <div className="mx-auto min-h-screen w-full max-w-6xl pb-10">
       <header className="superficie-cuero relative rounded-b-4xl px-5 md:px-8 pb-8 pt-8">
-        <MarcaTauro className="pointer-events-none absolute right-5 top-7 h-20 w-20 md:right-8 object-contain" />
+        <MarcaEmpresa className="pointer-events-none absolute right-5 top-7 h-20 w-20 md:right-8 object-contain" />
         <Link to="/" className="inline-block py-1 text-sm text-accent">
           ← Volver a pedidos
         </Link>
