@@ -11,10 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AnuladosRouteImport } from './routes/anulados'
+import { Route as AsistenteRouteImport } from './routes/asistente'
 import { Route as CierreRouteImport } from './routes/cierre'
 import { Route as InventarioRouteImport } from './routes/inventario'
 import { Route as NuevoRouteImport } from './routes/nuevo'
 import { Route as NuevoProductoRouteImport } from './routes/nuevo-producto'
+import { Route as ParametrosRouteImport } from './routes/parametros'
 import { Route as StockRouteImport } from './routes/stock'
 import { Route as ClientesIndexRouteImport } from './routes/clientes.index'
 import { Route as ClientesIdRouteImport } from './routes/clientes.$id'
@@ -31,6 +33,11 @@ const IndexRoute = IndexRouteImport.update({
 const AnuladosRoute = AnuladosRouteImport.update({
   id: '/anulados',
   path: '/anulados',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AsistenteRoute = AsistenteRouteImport.update({
+  id: '/asistente',
+  path: '/asistente',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CierreRoute = CierreRouteImport.update({
@@ -51,6 +58,11 @@ const NuevoRoute = NuevoRouteImport.update({
 const NuevoProductoRoute = NuevoProductoRouteImport.update({
   id: '/nuevo-producto',
   path: '/nuevo-producto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParametrosRoute = ParametrosRouteImport.update({
+  id: '/parametros',
+  path: '/parametros',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StockRoute = StockRouteImport.update({
@@ -92,10 +104,12 @@ const ProductoIdRoute = ProductoIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/anulados': typeof AnuladosRoute
+  '/asistente': typeof AsistenteRoute
   '/cierre': typeof CierreRoute
   '/inventario': typeof InventarioRoute
   '/nuevo': typeof NuevoRoute
   '/nuevo-producto': typeof NuevoProductoRoute
+  '/parametros': typeof ParametrosRoute
   '/stock': typeof StockRoute
   '/clientes/$id': typeof ClientesIdRoute
   '/clientes/nuevo': typeof ClientesNuevoRoute
@@ -107,10 +121,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/anulados': typeof AnuladosRoute
+  '/asistente': typeof AsistenteRoute
   '/cierre': typeof CierreRoute
   '/inventario': typeof InventarioRoute
   '/nuevo': typeof NuevoRoute
   '/nuevo-producto': typeof NuevoProductoRoute
+  '/parametros': typeof ParametrosRoute
   '/stock': typeof StockRoute
   '/clientes/$id': typeof ClientesIdRoute
   '/clientes/nuevo': typeof ClientesNuevoRoute
@@ -123,10 +139,12 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/anulados': typeof AnuladosRoute
+  '/asistente': typeof AsistenteRoute
   '/cierre': typeof CierreRoute
   '/inventario': typeof InventarioRoute
   '/nuevo': typeof NuevoRoute
   '/nuevo-producto': typeof NuevoProductoRoute
+  '/parametros': typeof ParametrosRoute
   '/stock': typeof StockRoute
   '/clientes/$id': typeof ClientesIdRoute
   '/clientes/nuevo': typeof ClientesNuevoRoute
@@ -140,10 +158,12 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/anulados'
+    | '/asistente'
     | '/cierre'
     | '/inventario'
     | '/nuevo'
     | '/nuevo-producto'
+    | '/parametros'
     | '/stock'
     | '/clientes/$id'
     | '/clientes/nuevo'
@@ -155,10 +175,12 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/anulados'
+    | '/asistente'
     | '/cierre'
     | '/inventario'
     | '/nuevo'
     | '/nuevo-producto'
+    | '/parametros'
     | '/stock'
     | '/clientes/$id'
     | '/clientes/nuevo'
@@ -170,10 +192,12 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/anulados'
+    | '/asistente'
     | '/cierre'
     | '/inventario'
     | '/nuevo'
     | '/nuevo-producto'
+    | '/parametros'
     | '/stock'
     | '/clientes/$id'
     | '/clientes/nuevo'
@@ -186,10 +210,12 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AnuladosRoute: typeof AnuladosRoute
+  AsistenteRoute: typeof AsistenteRoute
   CierreRoute: typeof CierreRoute
   InventarioRoute: typeof InventarioRoute
   NuevoRoute: typeof NuevoRoute
   NuevoProductoRoute: typeof NuevoProductoRoute
+  ParametrosRoute: typeof ParametrosRoute
   StockRoute: typeof StockRoute
   ClientesIdRoute: typeof ClientesIdRoute
   ClientesNuevoRoute: typeof ClientesNuevoRoute
@@ -213,6 +239,13 @@ declare module '@tanstack/react-router' {
       path: '/anulados'
       fullPath: '/anulados'
       preLoaderRoute: typeof AnuladosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/asistente': {
+      id: '/asistente'
+      path: '/asistente'
+      fullPath: '/asistente'
+      preLoaderRoute: typeof AsistenteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cierre': {
@@ -241,6 +274,13 @@ declare module '@tanstack/react-router' {
       path: '/nuevo-producto'
       fullPath: '/nuevo-producto'
       preLoaderRoute: typeof NuevoProductoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/parametros': {
+      id: '/parametros'
+      path: '/parametros'
+      fullPath: '/parametros'
+      preLoaderRoute: typeof ParametrosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/stock': {
@@ -298,10 +338,12 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AnuladosRoute: AnuladosRoute,
+  AsistenteRoute: AsistenteRoute,
   CierreRoute: CierreRoute,
   InventarioRoute: InventarioRoute,
   NuevoRoute: NuevoRoute,
   NuevoProductoRoute: NuevoProductoRoute,
+  ParametrosRoute: ParametrosRoute,
   StockRoute: StockRoute,
   ClientesIdRoute: ClientesIdRoute,
   ClientesNuevoRoute: ClientesNuevoRoute,
