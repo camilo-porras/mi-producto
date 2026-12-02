@@ -10,6 +10,12 @@ import { useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth";
 import { slugDeRuta } from "@/lib/empresa-ruta";
+import {
+  PARAMETROS_POR_DEFECTO,
+  fijarFormatoDinero,
+  leerParametros,
+  type Parametros,
+} from "@/lib/parametros";
 
 export type Empresa = {
   slug: string | null;
@@ -18,12 +24,15 @@ export type Empresa = {
   logoUrl: string | null;
   colorPrincipal: string | null;
   colorAcento: string | null;
+  parametros: Parametros;
 };
 
 type Ctx = {
   empresa: Empresa;
   slug: string | null;
   estado: "cargando" | "lista" | "no-encontrada";
+  // Vuelve a leer la empresa (después de que el admin cambia parámetros)
+  recargar: () => void;
 };
 
 const PRODUCTO = "Tauro Control";
@@ -34,6 +43,7 @@ const POR_DEFECTO: Empresa = {
   logoUrl: null,
   colorPrincipal: null,
   colorAcento: null,
+  parametros: PARAMETROS_POR_DEFECTO,
 };
 const LLAVE_SLUG = "tauro:empresa";
 
@@ -55,6 +65,7 @@ type Fila = {
   color_principal: string | null;
   color_acento: string | null;
   nombre_app: string | null;
+  config?: unknown;
 };
 
 const aEmpresa = (f: Fila): Empresa => ({
@@ -64,6 +75,7 @@ const aEmpresa = (f: Fila): Empresa => ({
   logoUrl: f.logo_url,
   colorPrincipal: f.color_principal,
   colorAcento: f.color_acento,
+  parametros: leerParametros(f.config),
 });
 
 // Qué marca se muestra:
@@ -74,6 +86,7 @@ export function EmpresaProvider({ children }: { children: ReactNode }) {
   const ruta = useRouterState({ select: (s) => s.location.pathname });
   const [empresa, setEmpresa] = useState<Empresa>(POR_DEFECTO);
   const [estado, setEstado] = useState<Ctx["estado"]>("cargando");
+  const [version, setVersion] = useState(0);
 
   const slugEnlace = slugDeRuta(ruta);
   const empresaId = perfil?.empresaId ?? null;
@@ -103,7 +116,7 @@ export function EmpresaProvider({ children }: { children: ReactNode }) {
         .then(({ data }) => {
           if (!data) return fin(null);
           const cfg = (data.config ?? {}) as { nombre_app?: string };
-          fin(aEmpresa({ ...data, nombre_app: cfg.nombre_app ?? null } as Fila));
+          fin(aEmpresa({ ...data, nombre_app: cfg.nombre_app ?? null, config: data.config } as Fila));
         });
     } else {
       let slug = slugEnlace;
@@ -134,7 +147,10 @@ export function EmpresaProvider({ children }: { children: ReactNode }) {
     return () => {
       vigente = false;
     };
-  }, [cargandoAuth, sesion, empresaId, slugEnlace]);
+  }, [cargandoAuth, sesion, empresaId, slugEnlace, version]);
+
+  // Moneda y formato de la empresa (lo usa formatoPesos en todas las pantallas)
+  fijarFormatoDinero(empresa.parametros.moneda, empresa.parametros.locale);
 
   // Colores de la empresa -> variables CSS (si no define colores, queda el café original)
   useEffect(() => {
@@ -163,10 +179,15 @@ export function EmpresaProvider({ children }: { children: ReactNode }) {
   }, [sesion, estado, empresa.nombre, empresa.nombreApp]);
 
   const valor = useMemo<Ctx>(
-    () => ({ empresa, slug: empresa.slug, estado }),
+    () => ({ empresa, slug: empresa.slug, estado, recargar: () => setVersion((v) => v + 1) }),
     [empresa, estado],
   );
   return <EmpresaContext.Provider value={valor}>{children}</EmpresaContext.Provider>;
+}
+
+// Parámetros de la empresa (stock bajo, formas de pago, etc.) con valores por defecto
+export function useParametros(): Parametros {
+  return useEmpresa().empresa.parametros;
 }
 
 export function useEmpresa() {

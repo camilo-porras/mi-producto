@@ -19,40 +19,72 @@ const entradaSchema = z.object({
         producir: z.number().int().min(0),
       }),
     )
-    .max(10),
+    .max(50),
   alertas: z
     .array(z.object({ producto: z.string().trim().max(120), cantidad: z.number().int().min(1) }))
-    .max(10),
+    .max(50),
 });
 
-const INSTRUCCION = `Eres el asistente de producción de Mano Facturas Tauro, un taller de marroquinería (artículos de cuero).
-Hablas cercano y respetuoso, en español de Colombia, con frases cortas. Solo hablas de inventario y producción.
+// Lo que devuelve consumir_llamada_ia() (paso 5 del SQL)
+type Contexto = {
+  nombre: string;
+  descripcion: string;
+  tono: string;
+  max_productos: number;
+  usadas: number;
+  limite: number;
+};
+
+// Texto que escribe el admin de la empresa: una sola línea y corto, para que no
+// pueda convertirse en instrucciones largas dentro del prompt.
+const limpiar = (t: string, max: number) => t.replace(/\s+/g, " ").trim().slice(0, max);
+
+// La instrucción base es de TODAS las empresas; solo cambian nombre, descripción y tono.
+function armarInstruccion(c: Contexto) {
+  const nombre = limpiar(c.nombre, 80) || "el negocio";
+  const negocio = limpiar(c.descripcion, 120);
+  const tono = limpiar(c.tono, 120) || "Cercano y respetuoso, español de Colombia";
+  return `Eres el asistente de producción de ${nombre}${negocio ? `, un negocio de ${negocio}` : ""}.
+Tono: ${tono}. Usa frases cortas. Solo hablas de inventario y producción.
 REGLAS:
 - Usa ÚNICAMENTE los números de los datos. Nunca inventes cifras.
 - El campo "producir" ya viene calculado: úsalo tal cual, no lo recalcules.
 - Si "alertas" trae elementos, empieza con una línea avisando cuál producto se quedó sin unidades por un pedido grande.
-- Luego una viñeta por producto (máximo 5), del más urgente al menos urgente: producto, por qué (vendido en 30 días y cuánto queda) y cuántas unidades fabricar.
+- Luego una viñeta por producto (máximo 5), del más urgente al menos urgente: producto, por qué (vendido en el periodo y cuánto queda) y cuántas unidades fabricar.
 - Cierra con una frase corta de resumen.
 - Si no hay productos, di que el inventario está tranquilo.`;
+}
 
 export const analizarInventarioIA = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => entradaSchema.parse(data))
   .handler(async ({ data, context }) => {
-    // Solo el personal (Don Tauro o Ayudante) puede usar la IA: así nadie gasta tu cuota.
     const sb = context.supabase as unknown as SupabaseClient;
-    const { data: perfil } = await sb
-      .from("perfiles")
-      .select("rol")
-      .eq("id", context.userId)
-      .maybeSingle();
-    if (!perfil || (perfil.rol !== "dueno" && perfil.rol !== "ayudante")) {
-      throw new Error("Solo el personal puede usar el asistente.");
-    }
 
     const llave = process.env["GEMINI_API_KEY"];
     if (!llave) throw new Error("Falta configurar GEMINI_API_KEY en el servidor.");
     const modelo = process.env["GEMINI_MODEL"] || MODELO_POR_DEFECTO;
+
+    // 1) La base decide: ¿es personal?, ¿el plan incluye IA?, ¿quedan consultas este mes?
+    //    Si todo está bien, descuenta UNA consulta y entrega los datos de la empresa.
+    const { data: ctx, error: errorPlan } = await sb.rpc("consumir_llamada_ia");
+    if (errorPlan || !ctx) {
+      throw new Error(errorPlan?.message || "No se pudo usar el asistente de IA.");
+    }
+    const c = ctx as Contexto;
+
+    // Si algo falla después de descontar, la consulta se devuelve
+    const devolver = async () => {
+      const { error } = await sb.rpc("devolver_llamada_ia");
+      if (error) console.error("No se pudo devolver la consulta de IA:", error.message);
+    };
+
+    // El plan limita cuántos productos analiza la IA
+    const maximo = Math.max(1, c.max_productos || 10);
+    const entrada = {
+      productos: data.productos.slice(0, maximo),
+      alertas: data.alertas.slice(0, maximo),
+    };
 
     let respuesta: Response;
     try {
@@ -62,13 +94,13 @@ export const analizarInventarioIA = createServerFn({ method: "POST" })
           method: "POST",
           headers: { "Content-Type": "application/json", "x-goog-api-key": llave },
           body: JSON.stringify({
-            systemInstruction: { parts: [{ text: INSTRUCCION }] },
+            systemInstruction: { parts: [{ text: armarInstruccion(c) }] },
             contents: [
               {
                 role: "user",
                 parts: [
                   {
-                    text: `Datos del inventario (JSON):\n${JSON.stringify(data)}\n\nDame el análisis y la recomendación de producción para el próximo mes.`,
+                    text: `Datos del inventario (JSON):\n${JSON.stringify(entrada)}\n\nDame el análisis y la recomendación de producción para el próximo mes.`,
                   },
                 ],
               },
@@ -79,11 +111,13 @@ export const analizarInventarioIA = createServerFn({ method: "POST" })
         },
       );
     } catch {
+      await devolver();
       throw new Error("Gemini tardó demasiado o no hay conexión. Intenta de nuevo.");
     }
 
     if (!respuesta.ok) {
       console.error("Gemini respondió", respuesta.status, await respuesta.text().catch(() => ""));
+      await devolver();
       throw new Error("Gemini no pudo responder ahora. Intenta de nuevo en un momento.");
     }
 
@@ -94,6 +128,9 @@ export const analizarInventarioIA = createServerFn({ method: "POST" })
       .map((p) => p.text ?? "")
       .join("")
       .trim();
-    if (!texto) throw new Error("Gemini devolvió una respuesta vacía. Intenta de nuevo.");
-    return { texto };
+    if (!texto) {
+      await devolver();
+      throw new Error("Gemini devolvió una respuesta vacía. Intenta de nuevo.");
+    }
+    return { texto, usadas: c.usadas, limite: c.limite };
   });

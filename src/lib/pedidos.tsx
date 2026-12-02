@@ -8,8 +8,10 @@ import {
   type ReactNode,
 } from "react";
 import { supabase } from "@/lib/supabase";
+import { capitalizar, formatearDinero } from "@/lib/parametros";
 
-export type FormaPago = "efectivo" | "transferencia";
+// Las formas de pago son un parámetro de cada empresa (config.formas_pago): "efectivo", "nequi", etc.
+export type FormaPago = string;
 
 // ---------------------------------------------------------------- Clientes
 // Cada cliente se identifica por su id interno (lo genera la base y nunca cambia).
@@ -72,11 +74,9 @@ export type Producto = { id: string; nombre: string; stock: number; precio: numb
 // pendientes. disponible = lo que realmente se puede ofrecer (stock - comprometido).
 export type ProductoVista = Producto & { comprometido: number; disponible: number };
 
-// A partir de esta cantidad (o menos) un producto se marca como "stock bajo".
-export const STOCK_BAJO = 5;
-
-export const formatoPesos = (valor: number) =>
-  "$" + Math.round(valor).toLocaleString("es-CO", { maximumFractionDigits: 0 });
+// El umbral de "stock bajo" ya no es fijo: sale de los parámetros de la empresa (useParametros).
+// El dinero se muestra con la moneda y el formato de la empresa.
+export const formatoPesos = (valor: number) => formatearDinero(valor);
 
 // ---------------------------------------------------------------- Filas de la base
 type FilaItem = { producto_id: string; cantidad: number; precio_unitario: number | string };
@@ -143,7 +143,7 @@ function aPedido(
       precioUnitario: Number(i.precio_unitario),
     })),
     total: Number(fila.monto ?? 0),
-    formaPago: fila.medio_pago?.toLowerCase() === "transferencia" ? "transferencia" : "efectivo",
+    formaPago: (fila.medio_pago ?? "").trim().toLowerCase() || "efectivo",
     registradoPor: registrado[fila.id] ?? "—", // la base no guarda quién registró
     entregado: fila.estado === "Entregado",
     solicitado: fila.estado === "Solicitado",
@@ -165,7 +165,8 @@ const itemsParaBase = (lineas: LineaForm[]) =>
     precio_unitario: l.precioUnitario,
   }));
 
-const pagoParaBase = (f: FormaPago) => (f === "transferencia" ? "Transferencia" : "Efectivo");
+// La base guarda la forma de pago con la primera letra en mayúscula (así la valida forma_pago_valida).
+const pagoParaBase = (f: FormaPago) => capitalizar(f.trim().toLowerCase());
 
 type DatosPedido = { clienteId: string; formaPago: FormaPago; lineas: LineaForm[] };
 

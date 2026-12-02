@@ -1,19 +1,13 @@
 // Lógica de negocio de la función IA: se calcula en CÓDIGO (exacto, gratis y al instante).
 // Gemini no calcula nada: solo redacta y prioriza a partir de estos números.
-import { STOCK_BAJO, type Pedido, type ProductoVista } from "@/lib/pedidos";
+import type { Pedido, ProductoVista } from "@/lib/pedidos";
+import type { Parametros } from "@/lib/parametros";
 
-// ---- Ajusta estas reglas a tu negocio -------------------------------------------
-// Un pedido cuenta como "muy grande" si una de sus líneas pide al menos esta cantidad...
-export const PEDIDO_GRANDE_MIN = 5;
-// ...Y se lleva al menos esta fracción del stock físico de ese producto.
-export const PEDIDO_GRANDE_FRACCION = 0.5;
-// Ventana de ventas que se mira para recomendar fabricación.
-export const DIAS_ANALISIS = 30;
-// Se recomienda fabricar un 20 % por encima de lo vendido el último mes.
-export const MARGEN_PRODUCCION = 1.2;
+// Las reglas (stock bajo, días de análisis, margen, pedido "muy grande") ya no están fijas:
+// son parámetros de cada empresa (ver lib/parametros.ts y empresas.config).
 // Se muestran como máximo estos productos (solo los relevantes viajan a Gemini).
+// El plan de la empresa puede bajar este tope (max_productos_ia); el servidor lo vuelve a aplicar.
 export const MAX_PRODUCTOS_IA = 10;
-// ---------------------------------------------------------------------------------
 
 export type AlertaPedidoGrande = {
   pedidoId: string;
@@ -37,7 +31,11 @@ export type SugerenciaProduccion = {
 const esPendiente = (p: Pedido) => !p.entregado && !p.solicitado;
 
 // Pedido pendiente grande que dejó un producto sin unidades disponibles.
-export function detectarAlertas(productos: ProductoVista[], pedidos: Pedido[]): AlertaPedidoGrande[] {
+export function detectarAlertas(
+  productos: ProductoVista[],
+  pedidos: Pedido[],
+  par: Pick<Parametros, "pedidoGrandeMin" | "pedidoGrandeFraccion">,
+): AlertaPedidoGrande[] {
   const pendientes = pedidos.filter(esPendiente);
   const alertas: AlertaPedidoGrande[] = [];
 
@@ -56,7 +54,7 @@ export function detectarAlertas(productos: ProductoVista[], pedidos: Pedido[]): 
     if (!mayor) continue;
 
     const esGrande =
-      mayor.cantidad >= PEDIDO_GRANDE_MIN && mayor.cantidad >= prod.stock * PEDIDO_GRANDE_FRACCION;
+      mayor.cantidad >= par.pedidoGrandeMin && mayor.cantidad >= prod.stock * par.pedidoGrandeFraccion;
     if (!esGrande) continue;
 
     alertas.push({
@@ -75,8 +73,9 @@ export function detectarAlertas(productos: ProductoVista[], pedidos: Pedido[]): 
 export function calcularSugerencias(
   productos: ProductoVista[],
   pedidos: Pedido[],
+  par: Pick<Parametros, "stockBajo" | "diasAnalisis" | "margenProduccion">,
 ): SugerenciaProduccion[] {
-  const desde = Date.now() - DIAS_ANALISIS * 24 * 60 * 60 * 1000;
+  const desde = Date.now() - par.diasAnalisis * 24 * 60 * 60 * 1000;
   const vendido = new Map<string, number>();
   for (const ped of pedidos) {
     if (!ped.entregado) continue;
@@ -86,12 +85,12 @@ export function calcularSugerencias(
   }
 
   return productos
-    .filter((p) => p.disponible <= STOCK_BAJO)
+    .filter((p) => p.disponible <= par.stockBajo)
     .map((p) => {
       const vendido30d = vendido.get(p.id) ?? 0;
       // Meta del próximo mes: lo vendido + margen, y nunca menos que "stock bajo + 1"
-      // para que el producto no vuelva a quedar en cero.
-      const meta = Math.max(Math.ceil(vendido30d * MARGEN_PRODUCCION), STOCK_BAJO + 1);
+      // para que el producto no vuelva a quedar en cero. (vendido30d: nombre histórico; son los últimos diasAnalisis días)
+      const meta = Math.max(Math.ceil(vendido30d * par.margenProduccion), par.stockBajo + 1);
       return {
         productoId: p.id,
         producto: p.nombre,

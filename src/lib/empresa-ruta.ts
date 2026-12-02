@@ -11,6 +11,7 @@ export const RUTAS_APP = new Set([
   "inventario",
   "nuevo",
   "nuevo-producto",
+  "parametros",
   "producto",
   "stock",
 ]);
@@ -18,7 +19,7 @@ export const RUTAS_APP = new Set([
 export function slugDeRuta(pathname: string): string | null {
   const tramos = pathname.split("/").filter(Boolean);
   if (tramos.length !== 1) return null;
-  const s = tramos[0].toLowerCase();
+  const s = (tramos[0] ?? "").toLowerCase();
   if (RUTAS_APP.has(s) || !/^[a-z0-9-]+$/.test(s)) return null;
   return s;
 }
