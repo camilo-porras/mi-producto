@@ -12,7 +12,7 @@ const normalizar = (url: string) => {
   return /^(https?:|data:|blob:|\/)/i.test(u) ? u : `/${u}`;
 };
 
-// Logo de la empresa. Si no tiene o no carga: el logo de Tauro (solo para el slug "tauro")
+// Logo de la empresa. Si no tiene o no carga: el logo de Tauro (para "tauro" o sin empresa)
 // y, para las demás empresas, un círculo con su inicial.
 export function MarcaEmpresa({ className = base }: { className?: string }) {
   const { empresa } = useEmpresa();
@@ -29,7 +29,8 @@ export function MarcaEmpresa({ className = base }: { className?: string }) {
       />
     );
   }
-  if (empresa.slug === "tauro") {
+  // Sin empresa (pantalla de acceso sin enlace) es la marca del producto, Tauro Control
+  if (empresa.slug === null || empresa.slug === "tauro") {
     return <img src={logoTauro} alt={`Logo de ${empresa.nombre}`} className={className} />;
   }
   return (
